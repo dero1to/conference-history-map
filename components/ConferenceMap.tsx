@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
+import { MapContainer, TileLayer, Marker, Popup, ZoomControl, useMap } from 'react-leaflet'
+import { useTheme } from './ThemeProvider'
 import { LatLngBounds, Icon, DivIcon } from 'leaflet'
 import MarkerClusterGroup from 'react-leaflet-cluster'
 import MapSearchControl from './MapSearchControl'
@@ -33,10 +34,14 @@ interface ConferenceMapProps {
   events: ConferenceEventWithVenue[]
   conferences: Conference[]
   highlightVenueId?: string
+  leftPadding?: number
 }
 
-function MapUpdater({ events, highlightVenueId }: { events: ConferenceEventWithVenue[], highlightVenueId?: string }) {
+function MapUpdater({ events, highlightVenueId, leftPadding = 0 }: { events: ConferenceEventWithVenue[], highlightVenueId?: string, leftPadding?: number }) {
   const map = useMap()
+  // パネル開閉だけでは再フィットしないよう ref で保持
+  const leftPaddingRef = useRef(leftPadding)
+  leftPaddingRef.current = leftPadding
 
   useEffect(() => {
     if (highlightVenueId) {
@@ -51,7 +56,7 @@ function MapUpdater({ events, highlightVenueId }: { events: ConferenceEventWithV
       const bounds = new LatLngBounds(
         events.map((event) => [event.venue.lat, event.venue.lng])
       )
-      map.fitBounds(bounds, { padding: [50, 50] })
+      map.fitBounds(bounds, { paddingTopLeft: [50 + leftPaddingRef.current, 70], paddingBottomRight: [50, 70] })
     }
   }, [events, map, highlightVenueId])
 
@@ -62,8 +67,10 @@ export default function ConferenceMap({
   events,
   conferences,
   highlightVenueId,
+  leftPadding = 0,
 }: ConferenceMapProps) {
   const [mounted, setMounted] = useState(false)
+  const { isDark } = useTheme()
 
   useEffect(() => {
     setMounted(true)
@@ -86,17 +93,21 @@ export default function ConferenceMap({
       center={[36.5, 138.0]} // 日本の中心
       zoom={5}
       style={{ height: '100%', width: '100%' }}
-      className="rounded-lg"
+      zoomControl={false}
       touchZoom={true}
       doubleClickZoom={true}
       scrollWheelZoom={true}
       dragging={true}
     >
       <TileLayer
-        attribution='Map data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">国土地理院</a>'
+        url="https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png"
+        className={isDark ? 'map-tiles-dark' : ''}
+        maxNativeZoom={18}
+        maxZoom={19}
       />
-      <MapUpdater events={events} highlightVenueId={highlightVenueId} />
+      <ZoomControl position="bottomright" />
+      <MapUpdater events={events} highlightVenueId={highlightVenueId} leftPadding={leftPadding} />
       <MapSearchControl />
       <MarkerClusterGroup
         chunkedLoading

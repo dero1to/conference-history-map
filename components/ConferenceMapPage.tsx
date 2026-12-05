@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo, useEffect } from 'react'
+import { SlidersHorizontal, X, ChevronLeft } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
 import type { Conference, ConferenceEventWithVenue } from '@/types/conference'
@@ -12,7 +13,7 @@ import { useDynamicFilters } from '@/hooks/useDynamicFilters'
 const ConferenceMap = dynamic(() => import('./ConferenceMap'), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-full flex items-center justify-center bg-gray-100 dark:bg-gray-700 rounded-lg transition-colors">
+    <div className="w-full h-full flex items-center justify-center bg-gray-100 dark:bg-gray-700 transition-colors">
       <p className="text-gray-500 dark:text-gray-400">地図を読み込み中...</p>
     </div>
   ),
@@ -66,38 +67,114 @@ export default function ConferenceMapPage({
     availablePrefectures,
   } = useDynamicFilters(events, conferences, filters)
 
-  return (
-    <div className="flex flex-col lg:flex-row gap-2 sm:gap-3 lg:gap-4 h-[calc(100vh-6.5rem)] sm:h-[calc(100vh-7rem)] lg:h-[calc(100vh-8rem)]">
-      {/* サイドバー */}
-      <div className="lg:w-80 flex-shrink-0 overflow-y-auto max-h-[35vh] sm:max-h-[40vh] lg:max-h-full">
-        <FilterPanel
-          availableYears={availableYears}
-          availableCategories={allCategories}
-          availableProgrammingLanguages={availableProgrammingLanguages}
-          availablePrefectures={availablePrefectures}
-          initialFilters={filters}
-          isInitialized={isInitialized}
-          onFilterChange={handleFilterChange}
-        />
+  // ヘッダー高さを計測して地図をその直下から全画面表示する
+  const [headerHeight, setHeaderHeight] = useState(64)
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(false)
 
-        {/* 統計情報 */}
-        <div className="mt-2 sm:mt-3 lg:mt-4 bg-white dark:bg-gray-800 rounded-lg shadow-md p-2 sm:p-3 lg:p-4 transition-colors">
-          <h3 className="font-semibold mb-1 sm:mb-2 text-xs sm:text-sm lg:text-base text-gray-900 dark:text-gray-100">統計情報</h3>
-          <div className="space-y-0.5 sm:space-y-1 text-xs text-gray-700 dark:text-gray-200">
-            <p>総イベント数: {events.length}</p>
-            <p>表示中: {filteredEvents.length}</p>
-            <p>カンファレンス数: {conferences.length}</p>
-          </div>
+  useEffect(() => {
+    const header = document.getElementById('site-header')
+    if (!header) return
+    const update = () => setHeaderHeight(header.getBoundingClientRect().height)
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(header)
+    // PCではパネルを初期表示
+    const desktop = window.matchMedia('(min-width: 1024px)').matches
+    setIsDesktop(desktop)
+    if (desktop) setPanelOpen(true)
+    return () => ro.disconnect()
+  }, [])
+
+  const activeFilterCount =
+    filters.years.length +
+    filters.categories.length +
+    filters.programmingLanguages.length +
+    filters.prefectures.length +
+    (filters.offlineOnly ? 1 : 0) +
+    (filters.hybridOnly ? 1 : 0) +
+    (filters.searchQuery.trim() ? 1 : 0) +
+    (filters.venueSearchQuery.trim() ? 1 : 0)
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-0" style={{ top: headerHeight }}>
+      {/* 地図（全画面） */}
+      <div className="absolute inset-0">
+        <ConferenceMap
+          events={filteredEvents}
+          conferences={conferences}
+          highlightVenueId={filters.venueId}
+          leftPadding={isDesktop && panelOpen ? 360 : 0}
+        />
+      </div>
+
+      {/* フィルター開閉ボタン */}
+      {!panelOpen && (
+        <button
+          onClick={() => setPanelOpen(true)}
+          className="absolute z-[1000] left-3 bottom-8 lg:bottom-auto lg:top-3 flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 shadow-lg border border-gray-200 dark:border-gray-700 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+        >
+          <SlidersHorizontal className="w-4 h-4" />
+          フィルター
+          <span className="sm:hidden text-xs text-gray-500 dark:text-gray-400">{filteredEvents.length}件</span>
+          {activeFilterCount > 0 && (
+            <span className="ml-1 min-w-[20px] h-5 px-1.5 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center">
+              {activeFilterCount}
+            </span>
+          )}
+        </button>
+      )}
+
+      {/* 件数チップ */}
+      <div className="hidden sm:block absolute z-[1000] left-1/2 -translate-x-1/2 bottom-6 pointer-events-none">
+        <div className="px-3 py-1.5 rounded-full bg-white/90 dark:bg-gray-800/90 backdrop-blur shadow-md text-xs text-gray-700 dark:text-gray-200 whitespace-nowrap">
+          表示中 <span className="font-bold text-gray-900 dark:text-white">{filteredEvents.length}</span> / {events.length} 件
+          <span className="hidden sm:inline">・カンファレンス {conferences.length} 件</span>
         </div>
       </div>
 
-      {/* 地図エリア */}
-      <div className="flex-1 rounded-lg overflow-hidden shadow-md min-h-[65vh] sm:min-h-[60vh] lg:min-h-0">
-        <ConferenceMap 
-          events={filteredEvents} 
-          conferences={conferences} 
-          highlightVenueId={filters.venueId}
+      {/* モバイル: 背景オーバーレイ */}
+      {panelOpen && (
+        <div
+          className="lg:hidden absolute inset-0 z-[1001] bg-black/30"
+          onClick={() => setPanelOpen(false)}
         />
+      )}
+
+      {/* フィルターパネル（PC: 左フローティング / モバイル: ボトムシート） */}
+      <div
+        className={`absolute z-[1002] transition-transform duration-300
+          inset-x-0 bottom-0 max-h-[75%] rounded-t-2xl
+          lg:inset-x-auto lg:left-3 lg:top-3 lg:bottom-3 lg:w-[340px] lg:max-h-none lg:rounded-2xl
+          bg-white dark:bg-gray-800 shadow-2xl flex flex-col overflow-hidden
+          ${panelOpen ? 'translate-y-0 lg:translate-x-0' : 'translate-y-full lg:translate-y-0 lg:-translate-x-[calc(100%+1rem)]'}`}
+      >
+        <div className="flex items-center justify-between px-4 pt-3 pb-2 border-b border-gray-100 dark:border-gray-700">
+          <div className="lg:hidden absolute left-1/2 -translate-x-1/2 top-1.5 w-10 h-1 rounded-full bg-gray-300 dark:bg-gray-600" />
+          <span className="text-sm text-gray-600 dark:text-gray-300">
+            表示中 <span className="font-bold text-gray-900 dark:text-white">{filteredEvents.length}</span> 件
+          </span>
+          <button
+            onClick={() => setPanelOpen(false)}
+            className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-300"
+            aria-label="フィルターを閉じる"
+          >
+            <X className="w-5 h-5 lg:hidden" />
+            <ChevronLeft className="w-5 h-5 hidden lg:block" />
+          </button>
+        </div>
+        <div className="overflow-y-auto flex-1">
+          <FilterPanel
+            availableYears={availableYears}
+            availableCategories={allCategories}
+            availableProgrammingLanguages={availableProgrammingLanguages}
+            availablePrefectures={availablePrefectures}
+            initialFilters={filters}
+            isInitialized={isInitialized}
+            onFilterChange={handleFilterChange}
+            embedded
+          />
+        </div>
       </div>
     </div>
   )

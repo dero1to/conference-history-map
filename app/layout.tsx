@@ -56,14 +56,14 @@ export default function RootLayout({
           style={{ display: 'none', visibility: 'hidden' }}
         ></iframe>
         <ThemeProvider>
-          <header className="bg-white dark:bg-gray-800 shadow-sm transition-colors">
+          <header id="site-header" className="relative z-[1100] bg-white dark:bg-gray-800 shadow-sm transition-colors">
             <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-3">
               <div className="flex justify-between items-center">
                 <div>
-                  <Link href="/" className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                  <Link href="/" className="text-base sm:text-2xl font-bold leading-tight text-gray-900 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                     JP Conference History Map
                   </Link>
-                  <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  <p className="hidden sm:block text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
                     全国のIT技術カンファレンスの開催履歴を地図で探索
                   </p>
                 </div>
