@@ -57,28 +57,29 @@ export default function RootLayout({
         ></iframe>
         <ThemeProvider>
           <header id="site-header" className="relative z-[1100] bg-white dark:bg-gray-800 shadow-sm transition-colors">
-            <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-3">
-              <div className="flex justify-between items-center">
-                <div>
-                  <Link href="/" className="text-base sm:text-2xl font-bold leading-tight text-gray-900 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                    JP Conference History Map
+            <div className="px-3 sm:px-4 lg:px-6 h-14 flex items-center">
+              <div className="flex w-full justify-between items-center gap-2">
+                <div className="min-w-0 flex items-baseline gap-3">
+                  <Link href="/" className="block text-sm sm:text-lg font-bold leading-tight text-gray-900 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                    <span className="sm:hidden">JP Conference<br />History Map</span>
+                    <span className="hidden sm:inline whitespace-nowrap">JP Conference History Map</span>
                   </Link>
-                  <p className="hidden sm:block text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  <p className="hidden lg:block text-xs text-gray-500 dark:text-gray-400 truncate">
                     全国のIT技術カンファレンスの開催履歴を地図で探索
                   </p>
                 </div>
-                <div className="flex items-center space-x-4">
+                <div className="flex items-center gap-0.5 sm:gap-2 flex-shrink-0">
                   <Navigation />
                   <ThemeToggle />
                   <a
                     href="https://github.com/dero1to/conference-history-map"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className="hidden sm:block text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
                     aria-label="GitHubリポジトリ"
                   >
                     <svg
-                      className="w-5 h-5 sm:w-6 sm:h-6"
+                      className="w-5 h-5"
                       fill="currentColor"
                       viewBox="0 0 24 24"
                       aria-hidden="true"

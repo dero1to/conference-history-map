@@ -14,7 +14,7 @@ export default function ThemeToggle() {
       {isDark ? (
         // 太陽アイコン（ライトモード）
         <svg
-          className="w-5 h-5 sm:w-6 sm:h-6"
+          className="w-5 h-5"
           fill="currentColor"
           viewBox="0 0 24 24"
           aria-hidden="true"
@@ -28,7 +28,7 @@ export default function ThemeToggle() {
       ) : (
         // 月アイコン（ダークモード）
         <svg
-          className="w-5 h-5 sm:w-6 sm:h-6"
+          className="w-5 h-5"
           fill="currentColor"
           viewBox="0 0 24 24"
           aria-hidden="true"
