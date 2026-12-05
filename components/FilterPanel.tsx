@@ -13,6 +13,7 @@ interface FilterPanelProps {
   initialFilters: FilterParams
   isInitialized: boolean
   onFilterChange: (filters: FilterParams) => void
+  embedded?: boolean
 }
 
 export default function FilterPanel({
@@ -23,6 +24,7 @@ export default function FilterPanel({
   initialFilters,
   isInitialized,
   onFilterChange,
+  embedded = false,
 }: FilterPanelProps) {
   const [selectedYears, setSelectedYears] = useState<number[]>([])
   const [selectedCategories, setSelectedCategories] = useState<Category[]>([])
@@ -159,7 +161,7 @@ export default function FilterPanel({
     venueSearchQuery.trim().length > 0
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-3 sm:p-4 space-y-3 sm:space-y-4 transition-colors">
+    <div className={`bg-white dark:bg-gray-800 p-3 sm:p-4 space-y-3 sm:space-y-4 transition-colors ${embedded ? '' : 'rounded-lg shadow-md'}`}>
       <div className="flex justify-between items-center">
         <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100">フィルター</h2>
         {hasActiveFilters && (
