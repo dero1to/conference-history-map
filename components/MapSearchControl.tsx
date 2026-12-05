@@ -119,7 +119,7 @@ export default function MapSearchControl() {
   }, [map, marker])
 
   return (
-    <div className="leaflet-top leaflet-right" style={{ marginTop: '10px', marginRight: '10px', pointerEvents: 'none' }}>
+    <div className="leaflet-top leaflet-right" style={{ marginTop: '72px', marginRight: '12px', pointerEvents: 'none' }}>
       <div className="leaflet-control" style={{ pointerEvents: 'auto' }}>
         <div className="relative">
           <div className="flex items-center bg-white dark:bg-gray-700 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600">

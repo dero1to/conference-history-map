@@ -5,7 +5,9 @@ import { SlidersHorizontal, X, ChevronLeft } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
 import type { Conference, ConferenceEventWithVenue } from '@/types/conference'
+import Link from 'next/link'
 import FilterPanel from './FilterPanel'
+import HeaderActions from './HeaderActions'
 import { filterEvents } from '@/lib/utils'
 import { parseUrlParams, updateUrlWithParams, type FilterParams } from '@/lib/url-params'
 import { useDynamicFilters } from '@/hooks/useDynamicFilters'
@@ -67,23 +69,14 @@ export default function ConferenceMapPage({
     availablePrefectures,
   } = useDynamicFilters(events, conferences, filters)
 
-  // ヘッダー高さを計測して地図をその直下から全画面表示する
-  const [headerHeight, setHeaderHeight] = useState(64)
   const [panelOpen, setPanelOpen] = useState(false)
   const [isDesktop, setIsDesktop] = useState(false)
 
   useEffect(() => {
-    const header = document.getElementById('site-header')
-    if (!header) return
-    const update = () => setHeaderHeight(header.getBoundingClientRect().height)
-    update()
-    const ro = new ResizeObserver(update)
-    ro.observe(header)
     // PCではパネルを初期表示
     const desktop = window.matchMedia('(min-width: 1024px)').matches
     setIsDesktop(desktop)
     if (desktop) setPanelOpen(true)
-    return () => ro.disconnect()
   }, [])
 
   const activeFilterCount =
@@ -97,7 +90,7 @@ export default function ConferenceMapPage({
     (filters.venueSearchQuery.trim() ? 1 : 0)
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-0" style={{ top: headerHeight }}>
+    <div className="fixed inset-0 z-0">
       {/* 地図（全画面） */}
       <div className="absolute inset-0">
         <ConferenceMap
@@ -108,21 +101,34 @@ export default function ConferenceMapPage({
         />
       </div>
 
-      {/* フィルター開閉ボタン */}
+      {/* 上部バー: モバイルはブランド+ナビ / PCはナビのみ右上 */}
+      <div className="absolute z-[1000] top-3 left-3 right-3 lg:left-auto flex items-center justify-between gap-2 pl-3 pr-1 py-1 lg:pl-1 rounded-2xl bg-white/95 dark:bg-gray-800/95 backdrop-blur shadow-lg">
+        <Link href="/" className="lg:hidden text-sm font-bold leading-tight text-gray-900 dark:text-gray-100">
+          JP Conference<br />History Map
+        </Link>
+        <HeaderActions />
+      </div>
+
+      {/* PC: パネルを閉じた時のブランド+開くボタン */}
       {!panelOpen && (
-        <button
-          onClick={() => setPanelOpen(true)}
-          className="absolute z-[1000] left-3 bottom-8 lg:bottom-auto lg:top-3 flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 shadow-lg border border-gray-200 dark:border-gray-700 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-        >
-          <SlidersHorizontal className="w-4 h-4" />
-          フィルター
-          <span className="sm:hidden text-xs text-gray-500 dark:text-gray-400">{filteredEvents.length}件</span>
-          {activeFilterCount > 0 && (
-            <span className="ml-1 min-w-[20px] h-5 px-1.5 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center">
-              {activeFilterCount}
-            </span>
-          )}
-        </button>
+        <div className="hidden lg:flex absolute z-[1000] top-3 left-3 items-center gap-3 pl-4 pr-1 py-1 rounded-2xl bg-white/95 dark:bg-gray-800/95 backdrop-blur shadow-lg">
+          <Link href="/" className="text-lg font-bold text-gray-900 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 whitespace-nowrap">
+            JP Conference History Map
+          </Link>
+          <FilterButton onClick={() => setPanelOpen(true)} count={activeFilterCount} />
+        </div>
+      )}
+
+      {/* モバイル: フィルター開くボタン */}
+      {!panelOpen && (
+        <div className="lg:hidden absolute z-[1000] left-3 bottom-8">
+          <FilterButton
+            onClick={() => setPanelOpen(true)}
+            count={activeFilterCount}
+            suffix={`${filteredEvents.length}件`}
+            floating
+          />
+        </div>
       )}
 
       {/* 件数チップ */}
@@ -151,9 +157,17 @@ export default function ConferenceMapPage({
       >
         <div className="flex items-center justify-between px-4 pt-3 pb-2 border-b border-gray-100 dark:border-gray-700">
           <div className="lg:hidden absolute left-1/2 -translate-x-1/2 top-1.5 w-10 h-1 rounded-full bg-gray-300 dark:bg-gray-600" />
-          <span className="text-sm text-gray-600 dark:text-gray-300">
-            表示中 <span className="font-bold text-gray-900 dark:text-white">{filteredEvents.length}</span> 件
-          </span>
+          <div className="min-w-0">
+            <Link href="/" className="hidden lg:block text-lg font-bold leading-tight text-gray-900 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400">
+              JP Conference History Map
+            </Link>
+            <p className="hidden lg:block text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              全国のIT技術カンファレンスの開催履歴を地図で探索
+            </p>
+            <span className="lg:hidden text-sm text-gray-600 dark:text-gray-300">
+              表示中 <span className="font-bold text-gray-900 dark:text-white">{filteredEvents.length}</span> 件
+            </span>
+          </div>
           <button
             onClick={() => setPanelOpen(false)}
             className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-300"
@@ -177,5 +191,37 @@ export default function ConferenceMapPage({
         </div>
       </div>
     </div>
+  )
+}
+
+function FilterButton({
+  onClick,
+  count,
+  suffix,
+  floating = false,
+}: {
+  onClick: () => void
+  count: number
+  suffix?: string
+  floating?: boolean
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-gray-800 dark:text-gray-100 transition-colors ${
+        floating
+          ? 'bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 py-2.5'
+          : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600'
+      }`}
+    >
+      <SlidersHorizontal className="w-4 h-4" />
+      フィルター
+      {suffix && <span className="text-xs text-gray-500 dark:text-gray-400">{suffix}</span>}
+      {count > 0 && (
+        <span className="ml-1 min-w-[20px] h-5 px-1.5 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center">
+          {count}
+        </span>
+      )}
+    </button>
   )
 }
