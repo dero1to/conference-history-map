@@ -50,7 +50,7 @@
 
 ### Node.jsバージョン
 
-`.node-version` ファイルで Node.js 22 を指定しています（Node 20.9 では Cloudflare のビルド環境の `NODE_OPTIONS=--use-openssl-ca` によりNext.jsのワーカー起動が失敗するため）。
+`.node-version` ファイルで Node.js 24 を指定しています（Node 20.9 では Cloudflare のビルド環境の `NODE_OPTIONS=--use-openssl-ca` によりNext.jsのワーカー起動が失敗するため）。
 Cloudflare Pagesは自動的にこのバージョンを使用します。
 
 ### セキュリティヘッダー
