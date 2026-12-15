@@ -90,7 +90,7 @@ export default function ConferenceMapPage({
     (filters.venueSearchQuery.trim() ? 1 : 0)
 
   return (
-    <div className="fixed inset-0 z-0">
+    <div className="fixed inset-x-0 bottom-0 top-10 z-0">
       {/* 地図（全画面） */}
       <div className="absolute inset-0">
         <ConferenceMap

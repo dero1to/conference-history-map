@@ -1,5 +1,9 @@
 # 🗾 JP Conference History Map
 
+> [!IMPORTANT]
+> **新サイト [tech-conference.jp](https://tech-conference.jp) へ移行しました。**
+> このリポジトリとサイトは更新を終了しています (公開停止の時期は未定)。カンファレンス・会場・開催回の追加や修正は、新サイトに GitHub でログインして依頼してください。このリポジトリへの Pull Request は受け付けていません。
+
 日本全国のIT技術カンファレンスの開催履歴を地図上で視覚的に確認できるWebアプリケーションです。
 
 ![Next.js](https://img.shields.io/badge/Next.js-16.0-black?logo=next.js)
@@ -168,14 +172,9 @@ npm run validate-data
 
 ## 🤝 コントリビューション
 
-1. このリポジトリをフォーク
-2. フィーチャーブランチを作成 (`git checkout -b add/new-event`)
-3. `npm run add-data` でデータを追加
-4. 変更をコミット (`git commit -m 'Add New Event 2025'`)
-5. ブランチにプッシュ (`git push origin add/new-event`)
-6. プルリクエストを作成
+追加・修正は新サイト [tech-conference.jp](https://tech-conference.jp) で受け付けています。GitHub でログインし、「投稿」から依頼してください。メンテナーが確認して反映します。
 
-**⚠️ 基本的にPull Requestでの追加をお願いします！**
+このリポジトリへの Pull Request は受け付けていません。
 
 ## 📄 ライセンス
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import SiteHeader from '@/components/SiteHeader'
+import MigrationNotice from '@/components/MigrationNotice'
 
 export const metadata: Metadata = {
   title: 'JP Conference History Map',
@@ -46,13 +47,14 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="antialiased bg-gray-50 dark:bg-gray-900 transition-colors">
+      <body className="pt-10 antialiased bg-gray-50 dark:bg-gray-900 transition-colors">
         <iframe
           src="https://www.googletagmanager.com/ns.html?id=GTM-WS4G4KHP"
           height="0"
           width="0"
           style={{ display: 'none', visibility: 'hidden' }}
         ></iframe>
+        <MigrationNotice />
         <ThemeProvider>
           <SiteHeader />
           <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6">
