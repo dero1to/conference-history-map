@@ -3,6 +3,8 @@
 > [!IMPORTANT]
 > **新サイト [tech-conference.jp](https://tech-conference.jp) へ移行しました。**
 > このリポジトリとサイトは更新を終了しています (公開停止の時期は未定)。カンファレンス・会場・開催回の追加や修正は、新サイトに GitHub でログインして依頼してください。このリポジトリへの Pull Request は受け付けていません。
+>
+> 既にいただいている Pull Request は、新サイトで作者の方の GitHub ID で登録したものとして取り込みます。出し直していただく必要はありません。
 
 日本全国のIT技術カンファレンスの開催履歴を地図上で視覚的に確認できるWebアプリケーションです。
 
@@ -174,7 +176,7 @@ npm run validate-data
 
 追加・修正は新サイト [tech-conference.jp](https://tech-conference.jp) で受け付けています。GitHub でログインし、「投稿」から依頼してください。メンテナーが確認して反映します。
 
-このリポジトリへの Pull Request は受け付けていません。
+このリポジトリへの Pull Request は受け付けていません。既にいただいている Pull Request は、新サイトで作者の方の GitHub ID で登録したものとして取り込みます。
 
 ## 📄 ライセンス
 
